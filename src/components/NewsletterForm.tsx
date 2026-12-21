@@ -3,10 +3,12 @@
 import { useState } from 'react'
 import { collectDeviceReport } from '@/lib/deviceReport'
 import { COPY } from '@/constants/copy'
+import { useSiteCopy } from '@/components/SiteCopy'
 import { useToast } from '@/components/ToastProvider'
 import { isValidEmail } from '@/lib/email'
 
 export default function NewsletterForm() {
+  const siteCopy = useSiteCopy()
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [website, setWebsite] = useState('')
@@ -40,7 +42,7 @@ export default function NewsletterForm() {
         }
 
         setSuggestedEmail(data.suggested_email ?? null)
-        toast(data.errors?.email?.[0] ?? data.message ?? COPY.newsletter.error, 'error')
+        toast(data.errors?.email?.[0] ?? data.message ?? (siteCopy.newsletter_error ?? COPY.newsletter.error), 'error')
         return
       }
       // The API reports whether a verification email is actually going out
@@ -51,10 +53,10 @@ export default function NewsletterForm() {
       const { email_sent: emailSent } = (await res.json().catch(() => ({}))) as { email_sent?: boolean }
 
       // Keep the form in place; confirm via a top-corner toast.
-      toast(emailSent === false ? COPY.newsletter.successNoEmail : COPY.newsletter.success, 'success')
+      toast(emailSent === false ? (siteCopy.newsletter_success_no_email ?? COPY.newsletter.successNoEmail) : (siteCopy.newsletter_success ?? COPY.newsletter.success), 'success')
       setEmail('')
     } catch {
-      toast(COPY.newsletter.error, 'error')
+      toast((siteCopy.newsletter_error ?? COPY.newsletter.error), 'error')
     } finally {
       setLoading(false)
     }
@@ -66,13 +68,15 @@ export default function NewsletterForm() {
           clamped 46px headline over a near-black band became unreadable the
           moment the band turned into a hairline-bordered strip of paper. */}
       <div className="min-w-0 flex-[1_1_360px]">
-        <p className="font-display text-[19px] leading-tight text-ink">{COPY.newsletter.title}</p>
-        <p className="mt-0.5 text-[13px] text-ink-soft">{COPY.newsletter.subtitle}</p>
+        <p className="font-display text-[19px] leading-tight text-ink">{(siteCopy.newsletter_title ?? COPY.newsletter.title)}</p>
+        <p className="mt-0.5 text-[13px] text-ink-soft">{(siteCopy.newsletter_subtitle ?? COPY.newsletter.subtitle)}</p>
       </div>
 
       <div className="w-full min-w-0 flex-[0_1_420px]">
-        {/* Field and button share one row at every width, as in the mockup;
-            `min-w-0` lets the field give way so the button never wraps. */}
+        {/* Field and button share one row FROM `sm` up, as in the mockup, and
+            stack below it; `min-w-0` lets the field give way in the row so the
+            button never wraps. The stacked case is why the field's height is a
+            min-height — see the note on the input. */}
         <form onSubmit={onSubmit} className="relative flex flex-col gap-2 sm:flex-row">
 
           {/* HONEYPOT. Never shown, never focusable, never autofilled — a human
@@ -112,26 +116,34 @@ export default function NewsletterForm() {
               pointerEvents: 'none',
             }}
           />
+          {/* min-h, NOT h — this field is a flex item and `flex-1` is
+              `flex: 1 1 0%`. Below `sm` the form is a COLUMN, so that 0% basis
+              is the MAIN size and silently beat a fixed `height`: the field
+              rendered 23px tall beside a 46px button, under the 44px touch
+              target, while the row layout above `sm` looked right. A
+              min-height is a floor on either axis, so it survives the switch —
+              and it also absorbs the 16px font this site forces on form fields
+              below 1024px to stop iOS zooming the page on focus. */}
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder={COPY.newsletter.placeholder}
-            aria-label={COPY.newsletter.emailLabel}
+            placeholder={(siteCopy.newsletter_placeholder ?? COPY.newsletter.placeholder)}
+            aria-label={(siteCopy.newsletter_email_label ?? COPY.newsletter.emailLabel)}
             autoComplete="email"
             // `bg-cream` inside a `bg-paper` strip: white-on-white left the
             // field edge as the only thing separating it from the band. The
             // focus edge is brand red, not the gold `--color-accent` it was on
             // the dark slab, which barely registers against paper.
-            className="h-[46px] w-full min-w-0 flex-1 rounded-[2px] border-[1.5px] border-line-soft bg-cream px-3.5 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none"
+            className="min-h-[46px] w-full min-w-0 flex-1 rounded-[2px] border-[1.5px] border-line-soft bg-cream px-3.5 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none"
           />
           <button
             type="submit"
             disabled={loading}
             className="btn-or btn-gold h-[46px] shrink-0 whitespace-nowrap px-[22px] text-sm focus-visible:outline-3 focus-visible:outline-offset-2 disabled:opacity-60"
           >
-            {loading ? COPY.newsletter.checking : COPY.newsletter.button}
+            {loading ? (siteCopy.newsletter_checking ?? COPY.newsletter.checking) : (siteCopy.newsletter_button ?? COPY.newsletter.button)}
           </button>
         </form>
 
