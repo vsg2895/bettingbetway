@@ -48,9 +48,9 @@ export default function BonusGroups({ sections }: { sections: BonusSection[] }) 
               {/* The count in the figure slot the rest of the site gives a
                   rating — aria-hidden because the heading's own words below
                   already name the type, and the number is read out there. */}
-              <span aria-hidden className="shrink-0 text-[32px] italic leading-none">{section.offers_count}</span>
+              <span aria-hidden className="shrink-0 text-[32px] italic leading-none">{section.offers.length} of {section.offers_count}</span>
               <span className="[overflow-wrap:anywhere]">{section.name}</span>
-              <span className="sr-only"> — {section.offers_count} offers</span>
+              <span className="sr-only"> — showing {section.offers.length} of {section.offers_count} offers</span>
             </h3>
             <Link
               href={`/bonuses/${section.slug}`}
